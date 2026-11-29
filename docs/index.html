@@ -64,6 +64,11 @@ main{padding-block:14px 40px}
 .tag{font-size:12px;font-weight:600;border-radius:6px;padding:3px 7px;background:var(--bg);color:var(--ink)}
 .tag.g{background:var(--green);color:#fff}
 .tag.r{background:var(--red);color:#fff}
+.tag.o{background:#f2a100;color:#1a1200}
+.btn.hide{flex:0 0 auto;color:var(--mute);font-weight:500;background:none;padding:0 4px}
+.chip.sm{min-height:32px;padding:7px 12px;font-size:14px;margin-left:8px;vertical-align:2px}
+.sec p{font:400 13px/1.4 Inter,sans-serif;margin:8px 0 0}
+.pin.dim{background:#8a92a3;color:#fff}.pin.dim::after{border-top-color:#8a92a3}
 .others{grid-column:1/3;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 .others b{color:var(--ink);font-weight:600}
 .acts{grid-column:1/3;display:flex;gap:8px;padding-top:10px;flex-wrap:wrap}
@@ -143,6 +148,9 @@ document.addEventListener('click', e => {
   else if (b.dataset.r){ S.radius = +b.dataset.r; store.set('radius', S.radius); chips(); load(); }
   else if (b.dataset.sort){ S.sort = b.dataset.sort; store.set('sort', S.sort); chips(); render(); }
   else if (b.dataset.view){ S.view = b.dataset.view; chips(); render(); }
+  else if (b.dataset.hide){ HID.add(+b.dataset.hide); store.set('hidden', [...HID]); if (map) map.closePopup(); render(); }
+  else if (b.dataset.unhide){ HID.clear(); store.set('hidden', []); render(); }
+  else if (b.dataset.old){ S.showOld = !S.showOld; render(); }
 });
 
 /* ---------- position ---------- */
@@ -260,38 +268,48 @@ function links(s){
   const q = encodeURIComponent(s.adresse + ', ' + s.ville);
   return `<a class="btn go" href="https://maps.apple.com/?daddr=${s.lat},${s.lon}&dirflg=d&q=${q}" target="_blank" rel="noopener">Plans</a>` +
     `<a class="btn" href="https://waze.com/ul?ll=${s.lat},${s.lon}&navigate=yes" target="_blank" rel="noopener">Waze</a>` +
-    `<a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}&travelmode=driving" target="_blank" rel="noopener">Google Maps</a>`;
+    `<a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}&travelmode=driving" target="_blank" rel="noopener">Google</a>`;
 }
+const STALE_DAYS = 7;
+const HID = new Set(store.get('hidden', []));
+const isStale = p => !p || !p.maj || (Date.now() - new Date(p.maj)) / 864e5 > STALE_DAYS;
 function sorted(){
-  const f = S.fuel, ok = S.rows.filter(s => s.prices[f]), off = S.rows.filter(s => !s.prices[f]);
+  const f = S.fuel, rows = S.rows.filter(s => !HID.has(s.id));
+  const ok = rows.filter(s => s.prices[f] && !isStale(s.prices[f]));
+  const old = rows.filter(s => s.prices[f] && isStale(s.prices[f]));
+  const off = rows.filter(s => !s.prices[f]);
   ok.sort(S.sort === 'prix' ? (a,b) => a.prices[f].v - b.prices[f].v || a.d - b.d : (a,b) => a.d - b.d);
-  off.sort((a,b) => a.d - b.d);
-  return { ok, off, min: ok.length ? Math.min(...ok.map(s => s.prices[f].v)) : null };
+  old.sort((a,b) => a.d - b.d); off.sort((a,b) => a.d - b.d);
+  return { ok, old, off, hidden: S.rows.filter(s => HID.has(s.id)), min: ok.length ? Math.min(...ok.map(s => s.prices[f].v)) : null };
 }
 function card(s, min){
-  const f = S.fuel, p = s.prices[f];
-  const best = p && p.v === min, diff = p && min != null && p.v > min ? '+' + Math.round((p.v - min)*100) + ' cts/L' : '';
+  const f = S.fuel, p = s.prices[f], stale = p && isStale(p);
+  const best = p && !stale && p.v === min, diff = p && !stale && min != null && p.v > min ? '+' + Math.round((p.v - min)*100) + ' cts/L' : '';
   const hours = today(s.horaires);
   const others = Object.entries(s.prices).filter(([k]) => k !== f).map(([k,o]) => `${fname(k)} <b>${fmtP(o.v)}</b>`).join(' · ');
-  return `<article class="st${best ? ' best' : ''}${p ? '' : ' off'}">
+  return `<article class="st${best ? ' best' : ''}${p && !stale ? '' : ' off'}">
     <div class="ad">${esc(s.adresse)}</div>
     <div class="vi">${esc(s.cp)} ${esc(s.ville)}</div>
     <div class="pr">${p ? `<b>${fmtP(p.v)}<small> €</small></b><span>${diff || (best ? 'le moins cher' : '')}</span>` : `<span class="tag r">${fname(f)} en rupture</span>`}</div>
-    <div class="meta"><b style="color:var(--ink)">${fmtD(s.d)}</b>${best ? '<span class="tag g">Moins cher</span>' : ''}${s.h24 ? '<span class="tag">Automate 24h/24</span>' : ''}${s.autoroute ? '<span class="tag">Autoroute</span>' : ''}${hours ? `<span>${hours}</span>` : ''}${p ? `<span>prix ${ago(p.maj)}</span>` : ''}</div>
+    <div class="meta"><b style="color:var(--ink)">${fmtD(s.d)}</b>${best ? '<span class="tag g">Moins cher</span>' : ''}${stale ? '<span class="tag o">Prix ancien : station peut-être fermée</span>' : ''}${s.h24 ? '<span class="tag">Automate 24h/24</span>' : ''}${s.autoroute ? '<span class="tag">Autoroute</span>' : ''}${hours ? `<span>${hours}</span>` : ''}${p ? `<span>prix ${ago(p.maj)}</span>` : ''}</div>
     ${others ? `<div class="others">${others}</div>` : ''}
-    <div class="acts">${links(s)}</div>
+    <div class="acts">${links(s)}<button class="btn hide" type="button" data-hide="${s.id}" aria-label="Masquer cette station">Masquer</button></div>
   </article>`;
 }
 let map, layer;
 function render(){
   if (!S.center) return;
-  const { ok, off, min } = sorted();
-  if (S.view === 'carte'){ renderMap(ok, off, min); return; }
+  const { ok, old, off, hidden, min } = sorted();
+  if (S.view === 'carte'){ renderMap(ok, old, off, min); return; }
   if (map){ map.remove(); map = null; }
-  if (!ok.length && !off.length){ out(`<div class="empty">Aucune station ne propose du ${fname(S.fuel)} dans ce rayon. Essayez un rayon plus grand.</div>`); return; }
-  out(`<div class="list">${ok.map(s => card(s, min)).join('')}${off.length ? `<div class="sec">En rupture de ${fname(S.fuel)}</div>${off.map(s => card(s, min)).join('')}` : ''}</div>`);
+  let h = ok.map(s => card(s, min)).join('');
+  if (!ok.length) h += `<div class="empty" style="grid-column:1/-1">Aucune station à jour ne propose du ${fname(S.fuel)} dans ce rayon.${S.radius < 30 ? ' Essayez un rayon plus grand.' : ''}</div>`;
+  if (old.length) h += `<div class="sec">Prix de plus de ${STALE_DAYS} jours <button class="chip sm" type="button" data-old="1">${S.showOld ? 'Masquer' : 'Afficher (' + old.length + ')'}</button><p>Ces stations n'ont pas mis leurs prix à jour : elles sont peut-être fermées ou en travaux.</p></div>` + (S.showOld ? old.map(s => card(s, min)).join('') : '');
+  if (off.length) h += `<div class="sec">En rupture de ${fname(S.fuel)}</div>${off.map(s => card(s, min)).join('')}`;
+  if (hidden.length) h += `<div class="sec">${hidden.length} station${hidden.length > 1 ? 's' : ''} masquée${hidden.length > 1 ? 's' : ''} par vous <button class="chip sm" type="button" data-unhide="1">Tout réafficher</button></div>`;
+  out(`<div class="list">${h}</div>`);
 }
-function renderMap(ok, off, min){
+function renderMap(ok, old, off, min){
   if (!window.L){ out('<div class="empty err">La carte n\'a pas pu se charger. Vérifiez la connexion.</div>'); return; }
   if (!map){
     out('<div id="map"></div>');
@@ -303,11 +321,11 @@ function renderMap(ok, off, min){
   const c = S.center, f = S.fuel;
   L.circle([c.lat, c.lon], { radius: S.radius*1000, color: '#1f3fd1', weight: 1, fillOpacity: .04 }).addTo(layer);
   L.marker([c.lat, c.lon], { icon: L.divIcon({ className: '', html: '<div class="youarehere"></div>', iconSize: [16,16], iconAnchor: [8,8] }) }).addTo(layer);
-  for (const s of ok.concat(off)){
-    const p = s.prices[f], best = p && p.v === min;
-    const html = `<div class="pin${best ? ' best' : ''}">${p ? fmtP(p.v) : 'rupture'}</div>`;
-    L.marker([s.lat, s.lon], { icon: L.divIcon({ className: '', html, iconSize: [0,0] }), zIndexOffset: best ? 1000 : 0 })
-      .bindPopup(`<b>${esc(s.adresse)}</b><br>${esc(s.cp)} ${esc(s.ville)}<br>${p ? `${fname(f)} <b>${fmtP(p.v)} €</b> · ${ago(p.maj)}` : `${fname(f)} en rupture`} · ${fmtD(s.d)}<div class="acts">${links(s)}</div>`, { maxWidth: 300 })
+  for (const s of ok.concat(old, off)){
+    const p = s.prices[f], stale = p && isStale(p), best = p && !stale && p.v === min;
+    const html = `<div class="pin${best ? ' best' : ''}${p && !stale ? '' : ' dim'}">${p ? fmtP(p.v) + (stale ? ' ?' : '') : 'rupture'}</div>`;
+    L.marker([s.lat, s.lon], { icon: L.divIcon({ className: '', html, iconSize: [0,0] }), zIndexOffset: best ? 1000 : (p && !stale ? 0 : -1000) })
+      .bindPopup(`<b>${esc(s.adresse)}</b><br>${esc(s.cp)} ${esc(s.ville)}<br>${p ? `${fname(f)} <b>${fmtP(p.v)} €</b> · ${ago(p.maj)}` : `${fname(f)} en rupture`} · ${fmtD(s.d)}${stale ? '<br><b>Prix ancien : station peut-être fermée</b>' : ''}<div class="acts">${links(s)}<button class="btn hide" type="button" data-hide="${s.id}">Masquer</button></div>`, { maxWidth: 320 })
       .addTo(layer);
   }
   map.invalidateSize();
