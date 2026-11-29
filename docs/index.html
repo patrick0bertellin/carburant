@@ -112,7 +112,7 @@ main{padding-block:14px 40px}
 <main class="pad">
   <div class="head"><div class="place" id="place"></div><div class="seg" id="views" role="group" aria-label="Affichage"></div></div>
   <div id="out" class="loading">Recherche de votre position…</div>
-  <p class="note">Prix et ruptures publiés par les stations sur le site officiel prix-carburants.gouv.fr (données ouvertes du ministère de l'Économie), mis à jour en continu. Les stations ne mettent pas toutes leurs prix à jour chaque jour : la date de mise à jour est indiquée sur chaque station.</p>
+  <p class="note">Prix et ruptures publiés par les stations sur le site officiel prix-carburants.gouv.fr (données ouvertes du ministère de l'Économie), mis à jour en continu. Enseignes : liste du module prix_carburant de Home Assistant et OpenStreetMap, mises à jour chaque semaine. Les stations ne mettent pas toutes leurs prix à jour chaque jour : la date de mise à jour est indiquée sur chaque station.</p>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -156,16 +156,31 @@ document.addEventListener('click', e => {
 });
 
 /* ---------- position ---------- */
+let geoTry = 0;
 function locate(){
-  if (!navigator.geolocation){ out('<div class="empty">La localisation n\'est pas disponible. Tapez une ville ci-dessus.</div>'); return; }
+  if (!navigator.geolocation){ noPlace('La localisation n\'est pas disponible sur cet appareil.'); return; }
+  const n = ++geoTry;
   out('<div class="loading">Recherche de votre position…</div>');
+  const fail = msg => {
+    if (n !== geoTry) return; geoTry++;
+    const last = store.get('center', null);
+    if (last && !last.me && !S.center){ setCenter(last); return; }
+    if (S.center){ load(); return; }
+    noPlace(msg);
+  };
+  // Safari peut ne jamais répondre si la demande d'autorisation est ignorée : on n'attend pas plus de 15 s.
+  const guard = setTimeout(() => fail('Votre position ne répond pas.'), 15000);
   navigator.geolocation.getCurrentPosition(p => {
+    clearTimeout(guard); if (n !== geoTry) return; geoTry++;
     setCenter({ lat: p.coords.latitude, lon: p.coords.longitude, label: 'votre position', me: true });
   }, err => {
-    const last = store.get('center', null);
-    if (last && !last.me){ setCenter(last); return; }
-    out(`<div class="empty">${err.code === 1 ? 'Localisation refusée. Autorisez-la dans Réglages › Confidentialité › Service de localisation, ou tapez une ville ci-dessus.' : 'Position introuvable pour le moment. Tapez une ville ci-dessus.'}</div>`);
-  }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+    clearTimeout(guard);
+    fail(err.code === 1 ? 'La localisation est refusée pour ce site.' : 'Votre position est introuvable pour le moment.');
+  }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 });
+}
+function noPlace(msg){
+  $('#place').textContent = '';
+  out(`<div class="empty">${esc(msg)}<br>Tapez une ville ou un code postal dans la case en haut, ou autorisez la localisation (iPhone : Réglages › Confidentialité › Service de localisation › Safari ; Mac : Réglages Système › Confidentialité › Service de localisation) puis touchez « Autour de moi ».</div>`);
 }
 function setCenter(c){ S.center = c; store.set('center', c); $('#q').value = c.me ? '' : c.label; load(); }
 $('#geo').onclick = locate;
@@ -195,9 +210,10 @@ function distKm(a, b){
   const h = Math.sin(dLa/2)**2 + Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dLo/2)**2;
   return 2*R*Math.asin(Math.sqrt(h));
 }
+const MARQUES = fetch('marques.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
 let reqId = 0;
 async function load(force){
-  if (!S.center) return;
+  if (!S.center){ if (!geoTry || $('#out .loading') === null) noPlace('Aucun lieu choisi pour le moment.'); return; }
   const id = ++reqId, c = S.center, f = S.fuel;
   $('#place').innerHTML = `Stations à moins de <b>${S.radius} km</b> de <b>${esc(c.label)}</b>`;
   out('<div class="loading">Chargement des prix…</div>');
@@ -217,8 +233,9 @@ async function load(force){
       rows = rows.concat(j.results || []);
       if (rows.length >= j.total_count || !(j.results || []).length) break;
     }
+    const marques = await MARQUES;
     if (id !== reqId) return;
-    S.rows = rows.map(x => station(x, c));
+    S.rows = rows.map(x => station(x, c, marques));
     S.loadedAt = new Date();
     status();
     render();
@@ -227,12 +244,12 @@ async function load(force){
     out(`<div class="empty err">Impossible de charger les prix (${esc(err.message)}). Vérifiez la connexion puis touchez Actualiser.</div>`);
   }
 }
-function station(x, c){
+function station(x, c, marques){
   const lat = x.latitude ? +x.latitude/1e5 : x.geom.lat, lon = x.longitude ? +x.longitude/1e5 : x.geom.lon;
   const prices = {};
   for (const [k] of FUELS) if (x[k+'_prix'] != null) prices[k] = { v: +x[k+'_prix'], maj: x[k+'_maj'] };
   return {
-    id: x.id, lat, lon, adresse: x.adresse, ville: x.ville, cp: x.cp,
+    id: x.id, marque: marques[x.id] || '', lat, lon, adresse: x.adresse, ville: x.ville, cp: x.cp,
     autoroute: x.pop === 'A', h24: x.horaires_automate_24_24 === 'Oui', horaires: x.horaires_jour,
     prices, rupture: x[S.fuel+'_rupture_type'] === 'temporaire' && !prices[S.fuel],
     d: distKm(c, { lat, lon })
@@ -290,8 +307,8 @@ function card(s, min){
   const hours = today(s.horaires);
   const others = Object.entries(s.prices).filter(([k]) => k !== f).map(([k,o]) => `${fname(k)} <b>${fmtP(o.v)}</b>`).join(' · ');
   return `<article class="st${best ? ' best' : ''}${p && !stale ? '' : ' off'}">
-    <div class="ad">${esc(s.adresse)}</div>
-    <div class="vi">${esc(s.cp)} ${esc(s.ville)}</div>
+    <div class="ad">${s.marque ? esc(s.marque) : esc(s.adresse)}</div>
+    <div class="vi">${s.marque ? esc(s.adresse) + ', ' : ''}${esc(s.cp)} ${esc(s.ville)}</div>
     <div class="pr">${p ? `<b>${fmtP(p.v)}<small> €</small></b><span>${diff || (best ? 'le moins cher' : '')}</span>` : `<span class="tag r">${fname(f)} en rupture</span>`}</div>
     <div class="meta"><b style="color:var(--ink)">${fmtD(s.d)}</b>${best ? '<span class="tag g">Moins cher</span>' : ''}${stale ? '<span class="tag o">Prix ancien : station peut-être fermée</span>' : ''}${s.h24 ? '<span class="tag">Automate 24h/24</span>' : ''}${s.autoroute ? '<span class="tag">Autoroute</span>' : ''}${hours ? `<span>${hours}</span>` : ''}${p ? `<span>prix ${ago(p.maj)}</span>` : ''}</div>
     ${others ? `<div class="others">${others}</div>` : ''}
@@ -327,7 +344,7 @@ function renderMap(ok, old, off, min){
     const p = s.prices[f], stale = p && isStale(p), best = p && !stale && p.v === min;
     const html = `<div class="pin${best ? ' best' : ''}${p && !stale ? '' : ' dim'}">${p ? fmtP(p.v) + (stale ? ' ?' : '') : 'rupture'}</div>`;
     L.marker([s.lat, s.lon], { icon: L.divIcon({ className: '', html, iconSize: [0,0] }), zIndexOffset: best ? 1000 : (p && !stale ? 0 : -1000) })
-      .bindPopup(`<b>${esc(s.adresse)}</b><br>${esc(s.cp)} ${esc(s.ville)}<br>${p ? `${fname(f)} <b>${fmtP(p.v)} €</b> · ${ago(p.maj)}` : `${fname(f)} en rupture`} · ${fmtD(s.d)}${stale ? '<br><b>Prix ancien : station peut-être fermée</b>' : ''}<div class="acts">${links(s)}<button class="btn hide" type="button" data-hide="${s.id}">Masquer</button></div>`, { maxWidth: 320 })
+      .bindPopup(`<b>${esc(s.marque || s.adresse)}</b><br>${s.marque ? esc(s.adresse) + ', ' : ''}${esc(s.cp)} ${esc(s.ville)}<br>${p ? `${fname(f)} <b>${fmtP(p.v)} €</b> · ${ago(p.maj)}` : `${fname(f)} en rupture`} · ${fmtD(s.d)}${stale ? '<br><b>Prix ancien : station peut-être fermée</b>' : ''}<div class="acts">${links(s)}<button class="btn hide" type="button" data-hide="${s.id}">Masquer</button></div>`, { maxWidth: 320 })
       .addTo(layer);
   }
   map.invalidateSize();
