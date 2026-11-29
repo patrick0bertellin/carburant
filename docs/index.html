@@ -73,6 +73,9 @@ main{padding-block:14px 40px}
 .chip.sm{min-height:32px;padding:7px 12px;font-size:14px;margin-left:8px;vertical-align:2px}
 .sec p{font:400 13px/1.4 Inter,sans-serif;margin:8px 0 0}
 .pin.dim{background:#8a92a3;color:#fff}.pin.dim::after{border-top-color:#8a92a3}
+.pr em{display:block;font:600 12px/1.2 Inter,sans-serif;font-style:normal;color:var(--mute)}
+.chosen{grid-column:1/3;font-size:14px;font-variant-numeric:tabular-nums;padding-top:4px}
+.chosen b{font-weight:700}
 .others{grid-column:1/3;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 .others b{color:var(--ink);font-weight:600}
 .acts{grid-column:1/3;display:flex;gap:8px;padding-top:10px;flex-wrap:wrap}
@@ -130,7 +133,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;
 const store = { get(k, d){ try { const v = localStorage.getItem('carb-'+k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v){ try { localStorage.setItem('carb-'+k, JSON.stringify(v)); } catch {} } };
 
 const S = {
-  fuel: store.get('fuel', 'gazole'),
+  fuels: store.get('fuels', [store.get('fuel', 'gazole')]),
   radius: store.get('radius', 10),
   sort: store.get('sort', 'prix'),
   view: 'liste',
@@ -140,7 +143,7 @@ const S = {
 
 /* ---------- filtres ---------- */
 function chips(){
-  $('#fuels').innerHTML = '<span class="lbl">Carburant</span>' + FUELS.map(([k,n]) => `<button class="chip" data-fuel="${k}" aria-pressed="${S.fuel===k}">${n}</button>`).join('');
+  $('#fuels').innerHTML = '<span class="lbl">Carburant</span>' + FUELS.map(([k,n]) => `<button class="chip" data-fuel="${k}" aria-pressed="${S.fuels.includes(k)}">${n}</button>`).join('');
   $('#radii').innerHTML = '<span class="lbl">Rayon</span>' + RADII.map(r => `<button class="chip" data-r="${r}" aria-pressed="${S.radius===r}">${r} km</button>`).join('');
   $('#opts').innerHTML = '<span class="lbl">Trier</span>' +
     [['prix','Moins cher'],['dist','Plus proche']].map(([k,n]) => `<button class="chip" data-sort="${k}" aria-pressed="${S.sort===k}">${n}</button>`).join('');
@@ -148,7 +151,12 @@ function chips(){
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.fuel){ S.fuel = b.dataset.fuel; store.set('fuel', S.fuel); chips(); load(); }
+  if (b.dataset.fuel){
+    const k = b.dataset.fuel, on = S.fuels.includes(k);
+    if (on && S.fuels.length === 1) return;            // au moins un carburant
+    S.fuels = on ? S.fuels.filter(x => x !== k) : FUELS.map(f => f[0]).filter(x => x === k || S.fuels.includes(x));
+    store.set('fuels', S.fuels); chips(); load();
+  }
   else if (b.dataset.r){ S.radius = +b.dataset.r; store.set('radius', S.radius); chips(); load(); }
   else if (b.dataset.sort){ S.sort = b.dataset.sort; store.set('sort', S.sort); chips(); render(); }
   else if (b.dataset.view){ S.view = b.dataset.view; chips(); render(); }
@@ -216,13 +224,13 @@ const MARQUES = fetch('marques.json').then(r => r.ok ? r.json() : {}).catch(() =
 let reqId = 0;
 async function load(force){
   if (!S.center){ if (!geoTry || $('#out .loading') === null) noPlace('Aucun lieu choisi pour le moment.'); return; }
-  const id = ++reqId, c = S.center, f = S.fuel;
+  const id = ++reqId, c = S.center;
   $('#place').innerHTML = `Stations à moins de <b>${S.radius} km</b> de <b>${esc(c.label)}</b>`;
   out('<div class="loading">Chargement des prix…</div>');
   const pt = `geom'POINT(${c.lon} ${c.lat})'`;
   const params = {
     select: SELECT,
-    where: `within_distance(geom, ${pt}, ${S.radius}km) and (${f}_prix is not null or ${f}_rupture_type = 'temporaire')`,
+    where: `within_distance(geom, ${pt}, ${S.radius}km) and (${S.fuels.map(f => `${f}_prix is not null or ${f}_rupture_type = 'temporaire'`).join(' or ')})`,
     order_by: `distance(geom, ${pt})`, limit: 100
   };
   try {
@@ -253,7 +261,7 @@ function station(x, c, marques){
   return {
     id: x.id, marque: marques[x.id] || '', lat, lon, adresse: x.adresse, ville: x.ville, cp: x.cp,
     autoroute: x.pop === 'A', h24: x.horaires_automate_24_24 === 'Oui', horaires: x.horaires_jour,
-    prices, rupture: x[S.fuel+'_rupture_type'] === 'temporaire' && !prices[S.fuel],
+    prices, ruptures: FUELS.map(f => f[0]).filter(f => x[f+'_rupture_type'] === 'temporaire' && !prices[f]),
     d: distKm(c, { lat, lon })
   };
 }
@@ -309,25 +317,35 @@ function links(s){
 const STALE_DAYS = 7;
 const HID = new Set(store.get('hidden', []));
 const isStale = p => !p || !p.maj || (Date.now() - new Date(p.maj)) / 864e5 > STALE_DAYS;
+const fnames = ks => ks.map(fname).join(', ').replace(/, ([^,]*)$/, ' ou $1');
+// meilleur prix de la station parmi les carburants choisis (à jour d'abord, sinon ancien)
+function pick(s){
+  const ps = S.fuels.filter(k => s.prices[k]).map(k => ({ k, ...s.prices[k], stale: isStale(s.prices[k]) }));
+  const fresh = ps.filter(p => !p.stale);
+  const list = fresh.length ? fresh : ps;
+  return list.length ? list.reduce((a, b) => b.v < a.v ? b : a) : null;
+}
 function sorted(){
-  const f = S.fuel, rows = S.rows.filter(s => !HID.has(s.id));
-  const ok = rows.filter(s => s.prices[f] && !isStale(s.prices[f]));
-  const old = rows.filter(s => s.prices[f] && isStale(s.prices[f]));
-  const off = rows.filter(s => !s.prices[f]);
-  ok.sort(S.sort === 'prix' ? (a,b) => a.prices[f].v - b.prices[f].v || a.d - b.d : (a,b) => a.d - b.d);
+  const rows = S.rows.filter(s => !HID.has(s.id));
+  for (const s of rows) s.p = pick(s);
+  const ok = rows.filter(s => s.p && !s.p.stale), old = rows.filter(s => s.p && s.p.stale), off = rows.filter(s => !s.p);
+  ok.sort(S.sort === 'prix' ? (a,b) => a.p.v - b.p.v || a.d - b.d : (a,b) => a.d - b.d);
   old.sort((a,b) => a.d - b.d); off.sort((a,b) => a.d - b.d);
-  return { ok, old, off, hidden: S.rows.filter(s => HID.has(s.id)), min: ok.length ? Math.min(...ok.map(s => s.prices[f].v)) : null };
+  return { ok, old, off, hidden: S.rows.filter(s => HID.has(s.id)), min: ok.length ? Math.min(...ok.map(s => s.p.v)) : null };
 }
 function card(s, min){
-  const f = S.fuel, p = s.prices[f], stale = p && isStale(p);
+  const p = s.p, stale = p && p.stale, multi = S.fuels.length > 1;
   const best = p && !stale && p.v === min, diff = p && !stale && min != null && p.v > min ? '+' + Math.round((p.v - min)*100) + ' cts/L' : '';
   const hours = today(s.horaires);
-  const others = Object.entries(s.prices).filter(([k]) => k !== f).map(([k,o]) => `${fname(k)} <b>${fmtP(o.v)}</b>`).join(' · ');
+  const chosen = multi ? S.fuels.filter(k => s.prices[k] && (!p || k !== p.k)).map(k => `${fname(k)} <b>${fmtP(s.prices[k].v)}</b>${isStale(s.prices[k]) ? ' (ancien)' : ''}`) : [];
+  const missing = S.fuels.filter(k => !s.prices[k]).map(k => `${fname(k)} ${s.ruptures.includes(k) ? 'en rupture' : 'non vendu'}`);
+  const others = Object.entries(s.prices).filter(([k]) => !S.fuels.includes(k)).map(([k,o]) => `${fname(k)} <b>${fmtP(o.v)}</b>`).join(' · ');
   return `<article class="st${best ? ' best' : ''}${p && !stale ? '' : ' off'}">
     <div class="ad">${logo(s.marque)}<span>${s.marque ? esc(s.marque) : esc(s.adresse)}</span></div>
     <div class="vi">${s.marque ? esc(s.adresse) + ', ' : ''}${esc(s.cp)} ${esc(s.ville)}</div>
-    <div class="pr">${p ? `<b>${fmtP(p.v)}<small> €</small></b><span>${diff || (best ? 'le moins cher' : '')}</span>` : `<span class="tag r">${fname(f)} en rupture</span>`}</div>
+    <div class="pr">${p ? `${multi ? `<em>${fname(p.k)}</em>` : ''}<b>${fmtP(p.v)}<small> €</small></b><span>${diff || (best ? 'le moins cher' : '')}</span>` : `<span class="tag r">En rupture</span>`}</div>
     <div class="meta"><b style="color:var(--ink)">${fmtD(s.d)}</b>${best ? '<span class="tag g">Moins cher</span>' : ''}${stale ? '<span class="tag o">Prix ancien : station peut-être fermée</span>' : ''}${s.h24 ? '<span class="tag">Automate 24h/24</span>' : ''}${s.autoroute ? '<span class="tag">Autoroute</span>' : ''}${hours ? `<span>${hours}</span>` : ''}${p ? `<span>prix ${ago(p.maj)}</span>` : ''}</div>
+    ${multi && (chosen.length || (p && missing.length)) ? `<div class="chosen">${chosen.concat(p ? missing : []).join(' · ')}</div>` : ''}
     ${others ? `<div class="others">${others}</div>` : ''}
     <div class="acts">${links(s)}<button class="btn hide" type="button" data-hide="${s.id}" aria-label="Masquer cette station">Masquer</button></div>
   </article>`;
@@ -339,9 +357,9 @@ function render(){
   if (S.view === 'carte'){ renderMap(ok, old, off, min); return; }
   if (map){ map.remove(); map = null; }
   let h = ok.map(s => card(s, min)).join('');
-  if (!ok.length) h += `<div class="empty" style="grid-column:1/-1">Aucune station à jour ne propose du ${fname(S.fuel)} dans ce rayon.${S.radius < 30 ? ' Essayez un rayon plus grand.' : ''}</div>`;
+  if (!ok.length) h += `<div class="empty" style="grid-column:1/-1">Aucune station à jour ne propose du ${fnames(S.fuels)} dans ce rayon.${S.radius < 30 ? ' Essayez un rayon plus grand.' : ''}</div>`;
   if (old.length) h += `<div class="sec">Prix de plus de ${STALE_DAYS} jours <button class="chip sm" type="button" data-old="1">${S.showOld ? 'Masquer' : 'Afficher (' + old.length + ')'}</button><p>Ces stations n'ont pas mis leurs prix à jour : elles sont peut-être fermées ou en travaux.</p></div>` + (S.showOld ? old.map(s => card(s, min)).join('') : '');
-  if (off.length) h += `<div class="sec">En rupture de ${fname(S.fuel)}</div>${off.map(s => card(s, min)).join('')}`;
+  if (off.length) h += `<div class="sec">En rupture de ${fnames(S.fuels)}</div>${off.map(s => card(s, min)).join('')}`;
   if (hidden.length) h += `<div class="sec">${hidden.length} station${hidden.length > 1 ? 's' : ''} masquée${hidden.length > 1 ? 's' : ''} par vous <button class="chip sm" type="button" data-unhide="1">Tout réafficher</button></div>`;
   out(`<div class="list">${h}</div>`);
 }
@@ -354,14 +372,15 @@ function renderMap(ok, old, off, min){
   }
   if (layer) layer.remove();
   layer = L.layerGroup().addTo(map);
-  const c = S.center, f = S.fuel;
+  const c = S.center, multi = S.fuels.length > 1;
   L.circle([c.lat, c.lon], { radius: S.radius*1000, color: '#1f3fd1', weight: 1, fillOpacity: .04 }).addTo(layer);
   L.marker([c.lat, c.lon], { icon: L.divIcon({ className: '', html: '<div class="youarehere"></div>', iconSize: [16,16], iconAnchor: [8,8] }) }).addTo(layer);
   for (const s of ok.concat(old, off)){
-    const p = s.prices[f], stale = p && isStale(p), best = p && !stale && p.v === min;
-    const html = `<div class="pin${best ? ' best' : ''}${p && !stale ? '' : ' dim'}">${p ? fmtP(p.v) + (stale ? ' ?' : '') : 'rupture'}</div>`;
+    const p = s.p, stale = p && p.stale, best = p && !stale && p.v === min;
+    const short = p && multi ? ' ' + fname(p.k).replace('SP95-E10', 'E10') : '';
+    const html = `<div class="pin${best ? ' best' : ''}${p && !stale ? '' : ' dim'}">${p ? fmtP(p.v) + short + (stale ? ' ?' : '') : 'rupture'}</div>`;
     L.marker([s.lat, s.lon], { icon: L.divIcon({ className: '', html, iconSize: [0,0] }), zIndexOffset: best ? 1000 : (p && !stale ? 0 : -1000) })
-      .bindPopup(`<div class="ad" style="display:flex;gap:6px;align-items:center">${logo(s.marque)}<b>${esc(s.marque || s.adresse)}</b></div>${s.marque ? esc(s.adresse) + ', ' : ''}${esc(s.cp)} ${esc(s.ville)}<br>${p ? `${fname(f)} <b>${fmtP(p.v)} €</b> · ${ago(p.maj)}` : `${fname(f)} en rupture`} · ${fmtD(s.d)}${stale ? '<br><b>Prix ancien : station peut-être fermée</b>' : ''}<div class="acts">${links(s)}<button class="btn hide" type="button" data-hide="${s.id}">Masquer</button></div>`, { maxWidth: 320 })
+      .bindPopup(`<div class="ad" style="display:flex;gap:6px;align-items:center">${logo(s.marque)}<b>${esc(s.marque || s.adresse)}</b></div>${s.marque ? esc(s.adresse) + ', ' : ''}${esc(s.cp)} ${esc(s.ville)}<br>${S.fuels.filter(k => s.prices[k]).map(k => `${fname(k)} <b>${fmtP(s.prices[k].v)} €</b>`).join(' · ') || `${fnames(S.fuels)} en rupture`}${p ? ' · ' + ago(p.maj) : ''} · ${fmtD(s.d)}${stale ? '<br><b>Prix ancien : station peut-être fermée</b>' : ''}<div class="acts">${links(s)}<button class="btn hide" type="button" data-hide="${s.id}">Masquer</button></div>`, { maxWidth: 320 })
       .addTo(layer);
   }
   map.invalidateSize();
