@@ -1,0 +1,55 @@
+name: Carburant
+options:
+  bundleIdPrefix: fr.patrick0bertellin
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""   # à renseigner avec ton Team ID Apple
+targets:
+  Carburant:
+    type: application
+    platform: iOS
+    sources:
+      - path: Carburant
+    info:
+      path: Carburant/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Carburant
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSLocationWhenInUseUsageDescription: "Votre position sert à trouver les stations-service les plus proches."
+        LSApplicationQueriesSchemes: [waze]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: true
+          UISceneConfigurations:
+            CPTemplateApplicationSceneSessionRoleApplication:
+              - UISceneConfigurationName: CarPlay
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).CarPlaySceneDelegate
+    entitlements:
+      path: Carburant/Resources/Carburant.entitlements
+      properties:
+        com.apple.developer.carplay-fueling: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fr.patrick0bertellin.carburant
+        CODE_SIGN_STYLE: Automatic
+  CarburantTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: CarburantTests
+    dependencies:
+      - target: Carburant
+schemes:
+  Carburant:
+    build:
+      targets:
+        Carburant: all
+        CarburantTests: [test]
+    test:
+      targets: [CarburantTests]
