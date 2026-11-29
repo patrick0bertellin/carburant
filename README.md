@@ -38,7 +38,7 @@ Le fichier `.xcodeproj` n'est pas versionné : il est généré par
 
 ## Ce qu'il te faut pour lancer l'appli
 
-1. **Un Mac** avec **Xcode 16** ou plus récent (gratuit sur le Mac App Store).
+1. **Un Mac** avec **Xcode 15.4** ou plus récent (macOS Sonoma 14.0 minimum) (gratuit sur le Mac App Store).
 2. **Homebrew** (https://brew.sh), puis dans le Terminal :
    ```sh
    brew install xcodegen
