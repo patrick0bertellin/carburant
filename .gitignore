@@ -1,6 +1,4 @@
-# Généré par XcodeGen
-*.xcodeproj
-*.xcworkspace
+# Le .xcodeproj est généré par XcodeGen mais versionné (mis à jour par la CI)
 # Xcode
 DerivedData/
 build/
