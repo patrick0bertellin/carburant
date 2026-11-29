@@ -1,0 +1,520 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		032426D02DAB6D7F7C79B5C9 /* StationDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0AB82CACB5221EE4AF5235F /* StationDetailView.swift */; };
+		314D1383EEADB8BA19B1CFC9 /* StationDecoderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8D718D329718779AF42735F /* StationDecoderTests.swift */; };
+		40C82F4EF34E3183E87D8781 /* LocationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFCC5EB2FFDE067999D2CDE5 /* LocationService.swift */; };
+		4B8886397F07C2285FF29A65 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45953AC4079DFBCAECA91E5C /* ContentView.swift */; };
+		579B0F3D17C27643C638BDE4 /* FiltersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE8B0A66FE25F061E18DE40F /* FiltersView.swift */; };
+		6520F1D48D84197E99E37642 /* StationListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD8BD16DD38372E3241FC716 /* StationListView.swift */; };
+		6E6CBE0B1FEB73F088143936 /* CarPlayStationsController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4078484D378CFEB086221BC /* CarPlayStationsController.swift */; };
+		78547EF5F437D9B7A2DE36D5 /* PlaceSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3945527534C89B62303C85B2 /* PlaceSearch.swift */; };
+		7C3783CD2A16B6D404B84461 /* StationDecoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EF1D6915DBA47296A18F3C2 /* StationDecoder.swift */; };
+		8345C4DCB1A2DFC285EE45F9 /* NavigationLauncher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6074BFE17F5B1A0BFD49C3AB /* NavigationLauncher.swift */; };
+		8617610C68FB6E4BD28D8272 /* Station.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF3B6EB13C88B04E2F89528F /* Station.swift */; };
+		970AA79167B244FF9BE44403 /* Formatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C2A8D45BECC298B673811CB /* Formatting.swift */; };
+		B25D466813A3241B0B322542 /* CarPlaySceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43DFEB25AFDDE8624922815D /* CarPlaySceneDelegate.swift */; };
+		B28C69BEDEBD65E18196BBC6 /* StationMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5689DD4712C2E3F0CA6F4CA3 /* StationMapView.swift */; };
+		B3CC0560E2FC54BEB55B0564 /* StationsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAE11347BB3D87078797639C /* StationsViewModel.swift */; };
+		C46714B523C183D88E3D4964 /* CarburantApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 915621B4ABA52A19F925D9EA /* CarburantApp.swift */; };
+		D6FD2FE2D2739E6CD4E528D1 /* FuelPriceAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12B3D58D5A06B7D8F32A4710 /* FuelPriceAPI.swift */; };
+		F0390EA5B297518965646109 /* FuelType.swift in Sources */ = {isa = PBXBuildFile; fileRef = F54454609A2E7C850E4258F8 /* FuelType.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		7080836EA7C0CAAC94FCB4DB /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 08EF48FCEEFB33E06698072E /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2A94E0D6FD63AD04F6538764;
+			remoteInfo = Carburant;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		01C75F4A361D97137CA2E52F /* CarburantTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CarburantTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		12B3D58D5A06B7D8F32A4710 /* FuelPriceAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuelPriceAPI.swift; sourceTree = "<group>"; };
+		3945527534C89B62303C85B2 /* PlaceSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceSearch.swift; sourceTree = "<group>"; };
+		43DFEB25AFDDE8624922815D /* CarPlaySceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlaySceneDelegate.swift; sourceTree = "<group>"; };
+		45953AC4079DFBCAECA91E5C /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		512F86FF4D27025BBB21D14A /* Carburant.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Carburant.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5689DD4712C2E3F0CA6F4CA3 /* StationMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationMapView.swift; sourceTree = "<group>"; };
+		6074BFE17F5B1A0BFD49C3AB /* NavigationLauncher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationLauncher.swift; sourceTree = "<group>"; };
+		8C2A8D45BECC298B673811CB /* Formatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Formatting.swift; sourceTree = "<group>"; };
+		915621B4ABA52A19F925D9EA /* CarburantApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarburantApp.swift; sourceTree = "<group>"; };
+		9EF1D6915DBA47296A18F3C2 /* StationDecoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationDecoder.swift; sourceTree = "<group>"; };
+		A0AB82CACB5221EE4AF5235F /* StationDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationDetailView.swift; sourceTree = "<group>"; };
+		A8D718D329718779AF42735F /* StationDecoderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationDecoderTests.swift; sourceTree = "<group>"; };
+		AE8B0A66FE25F061E18DE40F /* FiltersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiltersView.swift; sourceTree = "<group>"; };
+		B3CCD6590818ECA04D74CF60 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		D9FF7B7F6A03E1BA215AEC6F /* Carburant.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Carburant.entitlements; sourceTree = "<group>"; };
+		DD8BD16DD38372E3241FC716 /* StationListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationListView.swift; sourceTree = "<group>"; };
+		DF3B6EB13C88B04E2F89528F /* Station.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Station.swift; sourceTree = "<group>"; };
+		DFCC5EB2FFDE067999D2CDE5 /* LocationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationService.swift; sourceTree = "<group>"; };
+		E4078484D378CFEB086221BC /* CarPlayStationsController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlayStationsController.swift; sourceTree = "<group>"; };
+		F54454609A2E7C850E4258F8 /* FuelType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuelType.swift; sourceTree = "<group>"; };
+		FAE11347BB3D87078797639C /* StationsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationsViewModel.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		0C542BCAB59FB5E34BE18225 /* CarPlay */ = {
+			isa = PBXGroup;
+			children = (
+				43DFEB25AFDDE8624922815D /* CarPlaySceneDelegate.swift */,
+				E4078484D378CFEB086221BC /* CarPlayStationsController.swift */,
+			);
+			path = CarPlay;
+			sourceTree = "<group>";
+		};
+		0D904D65684EA88291DC145A /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				12B3D58D5A06B7D8F32A4710 /* FuelPriceAPI.swift */,
+				DFCC5EB2FFDE067999D2CDE5 /* LocationService.swift */,
+				6074BFE17F5B1A0BFD49C3AB /* NavigationLauncher.swift */,
+				3945527534C89B62303C85B2 /* PlaceSearch.swift */,
+				9EF1D6915DBA47296A18F3C2 /* StationDecoder.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		0E3DB968E8DF6E6721C665CB /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				F54454609A2E7C850E4258F8 /* FuelType.swift */,
+				DF3B6EB13C88B04E2F89528F /* Station.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		2FBCD7CB69BD0E18BB20242F /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				D9FF7B7F6A03E1BA215AEC6F /* Carburant.entitlements */,
+				B3CCD6590818ECA04D74CF60 /* Info.plist */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		40B7185A6BAE7D099E540C8E /* Carburant */ = {
+			isa = PBXGroup;
+			children = (
+				A3E1C965D7C61399BB18D1AD /* App */,
+				0C542BCAB59FB5E34BE18225 /* CarPlay */,
+				0E3DB968E8DF6E6721C665CB /* Models */,
+				2FBCD7CB69BD0E18BB20242F /* Resources */,
+				0D904D65684EA88291DC145A /* Services */,
+				E4D802116CA51458BFA42819 /* ViewModels */,
+				7E2A3C2D6BAEA02C773A8044 /* Views */,
+			);
+			path = Carburant;
+			sourceTree = "<group>";
+		};
+		69BFE13D64EC2D5C206F214F /* CarburantTests */ = {
+			isa = PBXGroup;
+			children = (
+				A8D718D329718779AF42735F /* StationDecoderTests.swift */,
+			);
+			path = CarburantTests;
+			sourceTree = "<group>";
+		};
+		7E2A3C2D6BAEA02C773A8044 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				45953AC4079DFBCAECA91E5C /* ContentView.swift */,
+				AE8B0A66FE25F061E18DE40F /* FiltersView.swift */,
+				8C2A8D45BECC298B673811CB /* Formatting.swift */,
+				A0AB82CACB5221EE4AF5235F /* StationDetailView.swift */,
+				DD8BD16DD38372E3241FC716 /* StationListView.swift */,
+				5689DD4712C2E3F0CA6F4CA3 /* StationMapView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		8F4B187F6AF225AE9B907C04 = {
+			isa = PBXGroup;
+			children = (
+				40B7185A6BAE7D099E540C8E /* Carburant */,
+				69BFE13D64EC2D5C206F214F /* CarburantTests */,
+				F6F190384748C9E456B4B00E /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A3E1C965D7C61399BB18D1AD /* App */ = {
+			isa = PBXGroup;
+			children = (
+				915621B4ABA52A19F925D9EA /* CarburantApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		E4D802116CA51458BFA42819 /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				FAE11347BB3D87078797639C /* StationsViewModel.swift */,
+			);
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		F6F190384748C9E456B4B00E /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				512F86FF4D27025BBB21D14A /* Carburant.app */,
+				01C75F4A361D97137CA2E52F /* CarburantTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		2A94E0D6FD63AD04F6538764 /* Carburant */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 392AEF1DF1D4AE0A47A5D42F /* Build configuration list for PBXNativeTarget "Carburant" */;
+			buildPhases = (
+				1277F9BE3E0698EFB4ADF8EE /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Carburant;
+			packageProductDependencies = (
+			);
+			productName = Carburant;
+			productReference = 512F86FF4D27025BBB21D14A /* Carburant.app */;
+			productType = "com.apple.product-type.application";
+		};
+		78441515E0E069C777C1D075 /* CarburantTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6EF0F932D392B9DA56694C3F /* Build configuration list for PBXNativeTarget "CarburantTests" */;
+			buildPhases = (
+				18E91319626BC64D4DDDFF34 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				FC8B3F43E4DDD5DC10CCB44C /* PBXTargetDependency */,
+			);
+			name = CarburantTests;
+			packageProductDependencies = (
+			);
+			productName = CarburantTests;
+			productReference = 01C75F4A361D97137CA2E52F /* CarburantTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		08EF48FCEEFB33E06698072E /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					2A94E0D6FD63AD04F6538764 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					78441515E0E069C777C1D075 = {
+						DevelopmentTeam = "";
+					};
+				};
+			};
+			buildConfigurationList = 89345D34F8A471BFED08ADCE /* Build configuration list for PBXProject "Carburant" */;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 8F4B187F6AF225AE9B907C04;
+			minimizedProjectReferenceProxies = 1;
+			productRefGroup = F6F190384748C9E456B4B00E /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				2A94E0D6FD63AD04F6538764 /* Carburant */,
+				78441515E0E069C777C1D075 /* CarburantTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1277F9BE3E0698EFB4ADF8EE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B25D466813A3241B0B322542 /* CarPlaySceneDelegate.swift in Sources */,
+				6E6CBE0B1FEB73F088143936 /* CarPlayStationsController.swift in Sources */,
+				C46714B523C183D88E3D4964 /* CarburantApp.swift in Sources */,
+				4B8886397F07C2285FF29A65 /* ContentView.swift in Sources */,
+				579B0F3D17C27643C638BDE4 /* FiltersView.swift in Sources */,
+				970AA79167B244FF9BE44403 /* Formatting.swift in Sources */,
+				D6FD2FE2D2739E6CD4E528D1 /* FuelPriceAPI.swift in Sources */,
+				F0390EA5B297518965646109 /* FuelType.swift in Sources */,
+				40C82F4EF34E3183E87D8781 /* LocationService.swift in Sources */,
+				8345C4DCB1A2DFC285EE45F9 /* NavigationLauncher.swift in Sources */,
+				78547EF5F437D9B7A2DE36D5 /* PlaceSearch.swift in Sources */,
+				8617610C68FB6E4BD28D8272 /* Station.swift in Sources */,
+				7C3783CD2A16B6D404B84461 /* StationDecoder.swift in Sources */,
+				032426D02DAB6D7F7C79B5C9 /* StationDetailView.swift in Sources */,
+				6520F1D48D84197E99E37642 /* StationListView.swift in Sources */,
+				B28C69BEDEBD65E18196BBC6 /* StationMapView.swift in Sources */,
+				B3CC0560E2FC54BEB55B0564 /* StationsViewModel.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		18E91319626BC64D4DDDFF34 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				314D1383EEADB8BA19B1CFC9 /* StationDecoderTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		FC8B3F43E4DDD5DC10CCB44C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2A94E0D6FD63AD04F6538764 /* Carburant */;
+			targetProxy = 7080836EA7C0CAAC94FCB4DB /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		007585554363315C5684F3E8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Debug;
+		};
+		16F27A3C93BB57B68D5FD5DE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Carburant/Resources/Carburant.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = Carburant/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = fr.patrick0bertellin.carburant;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		39AFB07819276A5A2BF45F47 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Release;
+		};
+		58565915AF8AE7E8965A13E1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Carburant/Resources/Carburant.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = Carburant/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = fr.patrick0bertellin.carburant;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		EAA6522E6FC1C5B3FD314DB6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = fr.patrick0bertellin.CarburantTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Carburant.app/Carburant";
+			};
+			name = Release;
+		};
+		FCC8536961EC4FB27CC4AFAE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = fr.patrick0bertellin.CarburantTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Carburant.app/Carburant";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		392AEF1DF1D4AE0A47A5D42F /* Build configuration list for PBXNativeTarget "Carburant" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				58565915AF8AE7E8965A13E1 /* Debug */,
+				16F27A3C93BB57B68D5FD5DE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6EF0F932D392B9DA56694C3F /* Build configuration list for PBXNativeTarget "CarburantTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FCC8536961EC4FB27CC4AFAE /* Debug */,
+				EAA6522E6FC1C5B3FD314DB6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		89345D34F8A471BFED08ADCE /* Build configuration list for PBXProject "Carburant" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				007585554363315C5684F3E8 /* Debug */,
+				39AFB07819276A5A2BF45F47 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 08EF48FCEEFB33E06698072E /* Project object */;
+}
