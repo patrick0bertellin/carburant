@@ -1,0 +1,9 @@
+# Généré par XcodeGen
+*.xcodeproj
+*.xcworkspace
+# Xcode
+DerivedData/
+build/
+xcuserdata/
+*.xcuserstate
+.DS_Store
