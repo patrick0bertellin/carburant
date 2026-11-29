@@ -55,7 +55,9 @@ h1{font:800 34px/1.05 Archivo,system-ui,sans-serif;letter-spacing:-.02em;margin:
 main{padding-block:14px 40px}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
 .st{background:var(--card);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
-.st .ad{font:700 17px/1.2 Archivo,sans-serif}
+.st .ad{font:700 17px/1.2 Archivo,sans-serif;display:flex;align-items:center;gap:8px}
+.logo{flex:none;width:28px;height:28px;border-radius:7px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:800 11px Archivo,sans-serif;overflow:hidden}
+.logo img{width:100%;height:100%;object-fit:contain;background:#fff;padding:2px}
 .st .vi{font-size:14px;color:var(--mute)}
 .pr{grid-row:1/3;grid-column:2;text-align:right}
 .pr b{display:block;font:800 30px/1 Archivo,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
@@ -282,6 +284,21 @@ function today(h){
   if (a === b) return '';
   return "aujourd'hui " + t.replace(/(\d\d)\.(\d\d)/g, '$1h$2').replace(/-/g, '–');
 }
+// Logos : icône du site officiel de l'enseigne (services d'icônes de Google ou DuckDuckGo), pastille à initiales sinon
+const G = d => `https://www.google.com/s2/favicons?domain=${d}&sz=64`, DDG = d => `https://icons.duckduckgo.com/ip3/${d}.ico`;
+const LOGOS = [
+  ['Intermarché', DDG('intermarche.com')], ['TotalEnergies', G('totalenergies.fr')], ['Système U', DDG('magasins-u.com')],
+  ['Leclerc', G('e.leclerc')], ['Carrefour', G('carrefour.fr')], ['Avia', G('avia-france.fr')], ['Esso', G('esso.fr')],
+  ['Auchan', DDG('auchan.fr')], ['Eni', G('eni.com')], ['Dyneff', G('dyneff.fr')], ['Netto', G('netto.fr')],
+  ['Supermarché Match', DDG('supermarchesmatch.fr')], ['Shell', G('shell.fr')], ['Supermarchés Spar', DDG('spar.fr')],
+  ['Roady', G('roady.fr')], ['Casino', DDG('supercasino.fr')], ['Monoprix', DDG('monoprix.fr')]
+];
+function logo(m){
+  if (!m) return '';
+  const hit = LOGOS.find(([k]) => m.startsWith(k));
+  const ini = esc(m.replace(/[^A-Za-zÀ-ÿ0-9 ]/g, '').split(/\s+/).filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase());
+  return `<span class="logo">${hit ? `<img alt="" loading="lazy" src="${hit[1]}" onerror="this.replaceWith(document.createTextNode('${ini}'))">` : ini}</span>`;
+}
 const fname = k => FUELS.find(f => f[0] === k)[1];
 function links(s){
   const q = encodeURIComponent(s.adresse + ', ' + s.ville);
@@ -307,7 +324,7 @@ function card(s, min){
   const hours = today(s.horaires);
   const others = Object.entries(s.prices).filter(([k]) => k !== f).map(([k,o]) => `${fname(k)} <b>${fmtP(o.v)}</b>`).join(' · ');
   return `<article class="st${best ? ' best' : ''}${p && !stale ? '' : ' off'}">
-    <div class="ad">${s.marque ? esc(s.marque) : esc(s.adresse)}</div>
+    <div class="ad">${logo(s.marque)}<span>${s.marque ? esc(s.marque) : esc(s.adresse)}</span></div>
     <div class="vi">${s.marque ? esc(s.adresse) + ', ' : ''}${esc(s.cp)} ${esc(s.ville)}</div>
     <div class="pr">${p ? `<b>${fmtP(p.v)}<small> €</small></b><span>${diff || (best ? 'le moins cher' : '')}</span>` : `<span class="tag r">${fname(f)} en rupture</span>`}</div>
     <div class="meta"><b style="color:var(--ink)">${fmtD(s.d)}</b>${best ? '<span class="tag g">Moins cher</span>' : ''}${stale ? '<span class="tag o">Prix ancien : station peut-être fermée</span>' : ''}${s.h24 ? '<span class="tag">Automate 24h/24</span>' : ''}${s.autoroute ? '<span class="tag">Autoroute</span>' : ''}${hours ? `<span>${hours}</span>` : ''}${p ? `<span>prix ${ago(p.maj)}</span>` : ''}</div>
@@ -344,7 +361,7 @@ function renderMap(ok, old, off, min){
     const p = s.prices[f], stale = p && isStale(p), best = p && !stale && p.v === min;
     const html = `<div class="pin${best ? ' best' : ''}${p && !stale ? '' : ' dim'}">${p ? fmtP(p.v) + (stale ? ' ?' : '') : 'rupture'}</div>`;
     L.marker([s.lat, s.lon], { icon: L.divIcon({ className: '', html, iconSize: [0,0] }), zIndexOffset: best ? 1000 : (p && !stale ? 0 : -1000) })
-      .bindPopup(`<b>${esc(s.marque || s.adresse)}</b><br>${s.marque ? esc(s.adresse) + ', ' : ''}${esc(s.cp)} ${esc(s.ville)}<br>${p ? `${fname(f)} <b>${fmtP(p.v)} €</b> · ${ago(p.maj)}` : `${fname(f)} en rupture`} · ${fmtD(s.d)}${stale ? '<br><b>Prix ancien : station peut-être fermée</b>' : ''}<div class="acts">${links(s)}<button class="btn hide" type="button" data-hide="${s.id}">Masquer</button></div>`, { maxWidth: 320 })
+      .bindPopup(`<div class="ad" style="display:flex;gap:6px;align-items:center">${logo(s.marque)}<b>${esc(s.marque || s.adresse)}</b></div>${s.marque ? esc(s.adresse) + ', ' : ''}${esc(s.cp)} ${esc(s.ville)}<br>${p ? `${fname(f)} <b>${fmtP(p.v)} €</b> · ${ago(p.maj)}` : `${fname(f)} en rupture`} · ${fmtD(s.d)}${stale ? '<br><b>Prix ancien : station peut-être fermée</b>' : ''}<div class="acts">${links(s)}<button class="btn hide" type="button" data-hide="${s.id}">Masquer</button></div>`, { maxWidth: 320 })
       .addTo(layer);
   }
   map.invalidateSize();
