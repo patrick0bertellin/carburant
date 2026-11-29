@@ -29,6 +29,8 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 header.top{padding-top:calc(env(safe-area-inset-top,0px) + 14px);padding-bottom:4px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 16px}
 h1{font:800 34px/1.05 Archivo,system-ui,sans-serif;letter-spacing:-.02em;margin:0}
 .status{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#ver{font-variant-numeric:tabular-nums}
+#ver:not(:empty)::after{content:" ·"}
 .status button{font:inherit;color:var(--blue);background:none;border:0;padding:6px 0;cursor:pointer}
 .bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:1000;background:var(--bg);border-bottom:1px solid var(--line);padding-block:6px 8px}
 .row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-block:4px;align-items:center}
@@ -93,7 +95,7 @@ main{padding-block:14px 40px}
 <body>
 <header class="top pad">
   <h1>Carburant</h1>
-  <div class="status"><span id="status"></span><button id="reload" type="button">Actualiser</button></div>
+  <div class="status"><span id="ver"></span><span id="status"></span><button id="reload" type="button">Actualiser</button></div>
 </header>
 
 <div class="bar pad">
@@ -332,6 +334,17 @@ function renderMap(ok, old, off, min){
   map.fitBounds(L.latLng(c.lat, c.lon).toBounds(S.radius*2000));
 }
 function out(html){ $('#out').className = ''; $('#out').innerHTML = html; }
+
+/* ---------- version = date de publication sur GitHub Pages (heure de Paris) ---------- */
+async function version(){
+  try {
+    const r = await fetch('index.html', { method: 'HEAD', cache: 'no-store' });
+    const lm = r.headers.get('last-modified'); if (!lm) return;
+    const p = Object.fromEntries(new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(lm)).map(x => [x.type, x.value]));
+    $('#ver').textContent = `version ${p.year}${p.month}${p.day}-${p.hour}${p.minute}`;
+  } catch {}
+}
+version();
 
 /* ---------- démarrage ---------- */
 chips();
