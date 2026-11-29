@@ -198,7 +198,7 @@ $('#geo').onclick = locate;
 /* ---------- recherche de ville ---------- */
 let tq;
 $('#q').addEventListener('input', () => { clearTimeout(tq); const v = $('#q').value.trim(); if (v.length < 2){ $('#sugg').hidden = true; return; } tq = setTimeout(() => suggest(v), 250); });
-$('#q').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); const f = $('#sugg button'); if (f) f.click(); else suggest($('#q').value.trim(), true); } });
+$('#q').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); clearTimeout(tq); const v = $('#q').value.trim(); if (v.length >= 2) suggest(v, true); } });
 document.addEventListener('click', e => { if (!e.target.closest('.where')) $('#sugg').hidden = true; });
 let SUG = [];
 async function suggest(v, pickFirst){
@@ -319,7 +319,7 @@ const HID = new Set(store.get('hidden', []));
 const isStale = p => !p || !p.maj || (Date.now() - new Date(p.maj)) / 864e5 > STALE_DAYS;
 const fnames = ks => ks.map(fname).join(', ').replace(/, ([^,]*)$/, ' ou $1');
 // meilleur prix de la station parmi les carburants choisis (à jour d'abord, sinon ancien)
-function pick(s){
+function bestPrice(s){
   const ps = S.fuels.filter(k => s.prices[k]).map(k => ({ k, ...s.prices[k], stale: isStale(s.prices[k]) }));
   const fresh = ps.filter(p => !p.stale);
   const list = fresh.length ? fresh : ps;
@@ -327,7 +327,7 @@ function pick(s){
 }
 function sorted(){
   const rows = S.rows.filter(s => !HID.has(s.id));
-  for (const s of rows) s.p = pick(s);
+  for (const s of rows) s.p = bestPrice(s);
   const ok = rows.filter(s => s.p && !s.p.stale), old = rows.filter(s => s.p && s.p.stale), off = rows.filter(s => !s.p);
   ok.sort(S.sort === 'prix' ? (a,b) => a.p.v - b.p.v || a.d - b.d : (a,b) => a.d - b.d);
   old.sort((a,b) => a.d - b.d); off.sort((a,b) => a.d - b.d);
