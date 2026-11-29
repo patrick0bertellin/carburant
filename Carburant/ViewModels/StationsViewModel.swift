@@ -52,9 +52,9 @@ final class StationsViewModel: ObservableObject {
     private var rawStations: [Station] = []
     private var cancellables = Set<AnyCancellable>()
 
-    init(api: FuelPriceProviding = FuelPriceAPI(), locationService: LocationService = LocationService()) {
+    init(api: FuelPriceProviding = FuelPriceAPI(), locationService: LocationService? = nil) {
         self.api = api
-        self.locationService = locationService
+        self.locationService = locationService ?? LocationService()
 
         // Le tri et le filtre de disponibilité se recalculent sans nouvel appel réseau.
         Publishers.CombineLatest($sortOrder, $onlyAvailable)
